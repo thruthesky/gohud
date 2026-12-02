@@ -2477,8 +2477,11 @@ func _input(event: InputEvent) -> void:
 		_dragging = false
 		return
 	if GoUi.config.close_on_back and event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		# 🛑 Grab the viewport first: closing can take this surface out of the tree at once (get_viewport() → null),
+		#    and an unhandled Escape would then fall through to the game (which may open its menu again).
+		var viewport := get_viewport()
 		request_back()
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		return
 	# ⌨️ A window opened with no focus inside (by a pointer, or by a game key — `_track_device`) takes focus with the
 	#    first key that moves it: that key is the player saying "I steer by keyboard" (`_track_device` has just said so).

@@ -133,19 +133,34 @@ func _ink() -> Color:
 ## 🛑 A button that lays **its own** disabled face (`GoFab` does, when it joins the tree and when it folds) would
 ##    cover the normal face again — so that face is taken as the button's, kept for `busy(false)` to put back, and the
 ##    normal face goes back on.
+## 🛑 A `GoGlyphButton` wraps each of its faces (to make room for the glyph) and wraps them **again, in new
+##    objects, on every theme change**. Compared as objects, the face laid here never matched the next time, so this
+##    laid it again, which made the button wrap again, which called this again — the deferred calls never ran out and
+##    the game stopped on that frame (2026-12-02: a login key with a picture, frozen on the splash on a phone).
+##    So faces are compared and laid **unwrapped** (`_bare`): the button wraps the one laid here like any other
+##    override of its own, and what comes back unwraps to the same face.
 func _hold_face() -> void:
 	if not is_instance_valid(_host) or not _host.is_inside_tree(): return
-	var normal := _host.get_theme_stylebox(&"normal")
+	var normal := _bare(_host.get_theme_stylebox(&"normal"))
 	if _host.has_theme_stylebox_override(&"disabled"):
 		var found := _host.get_theme_stylebox(&"disabled")
-		if found == _held and found == normal: return
-		if found != _held and _host.has_meta(_BUSY_META):
+		if _bare(found) == _held and _held == normal: return
+		if _bare(found) != _held and _host.has_meta(_BUSY_META):
 			var carried: Dictionary = _host.get_meta(_BUSY_META)
 			carried["had_face"] = true
 			carried["face"] = found
 	_host.remove_theme_stylebox_override(&"disabled")
-	_held = _host.get_theme_stylebox(&"normal")
+	_held = _bare(_host.get_theme_stylebox(&"normal"))
 	_host.add_theme_stylebox_override(&"disabled", _held)
+
+
+## The face under a `GoGlyphButton`'s wrapper — the face itself when it is not wrapped.
+static func _bare(face: StyleBox) -> StyleBox:
+	var wrapped := face as GoGlyphButton.ShiftedBox
+	while wrapped != null and wrapped.base != null:
+		face = wrapped.base
+		wrapped = face as GoGlyphButton.ShiftedBox
+	return face
 
 
 ## The button changed one of its faces (or took a new look). Deferred, so a widget that lays several faces in a row

@@ -22,6 +22,8 @@ import theme_kids  # the toy box — the `kids` shape (tools/theme_kids.py)
 import theme_comic  # the comic page — the `comic` shape (tools/theme_comic.py)
 import theme_arcade  # the arcade cabinet — the `arcade` shape (tools/theme_arcade.py)
 import theme_arcade_painted  # the painted arcade — the `arcade_painted` shape (tools/theme_arcade_painted.py)
+import theme_retro  # retro — a copy of the arcade cabinet a game may change freely (tools/theme_retro.py)
+import theme_retro_painted  # the painted retro — the copy of the painted arcade (tools/theme_retro_painted.py)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ADDON = os.path.normpath(os.path.join(HERE, ".."))
@@ -267,6 +269,8 @@ def control_svgs(pal, shape=SHAPE_DEFAULT):
         return theme_comic.controls(pal)
     if shape.get("controls") == "arcade":
         return theme_arcade.controls(pal)
+    if shape.get("controls") == "retro":
+        return theme_retro.controls(pal)
     acc, on, mut, sec, hi = (svg_hex(pal[k]) for k in ("accent", "on_accent", "muted", "secondary", "surface_high"))
 
     def wrap(w, h, body, disabled=False):
@@ -1197,6 +1201,13 @@ def build(pal, shape, variant, out_path):
         sprites = theme_arcade_painted.ext_resources(boxes)
         # 🧹 The painted parts replace some arcade drawings (the switch's SVGs); only the ones still pointed at load.
         assets = theme_arcade_painted.used_assets(assets, boxes, T)
+    # Retro: the arcade's copy (`retro_light`, `retro_dark`) — its own restyle, so changing it never moves the arcade.
+    if shape["kind"] in ("retro", "retro_painted"):
+        theme_retro.restyle(pal, consts, boxes, T, flat, C, contrast)
+    if shape["kind"] == "retro_painted":
+        theme_retro_painted.restyle(pal, consts, boxes, T, flat, C, contrast)
+        sprites = theme_retro_painted.ext_resources(boxes)
+        assets = theme_retro_painted.used_assets(assets, boxes, T)
     jelly = any(body[:1] == ['script = ExtResource("jelly")'] for _, body in boxes.values())
     inked = any(body[:1] == ['script = ExtResource("comic")'] for _, body in boxes.values())
     painted = any(body[:1] == ['script = ExtResource("arcade")'] for _, body in boxes.values())
@@ -1265,7 +1276,10 @@ SHAPES = {"flat": SHAPE_DEFAULT, "cut": SHAPE_CUT,
           "arcade": dict(SHAPE_DEFAULT, **theme_arcade.SHAPE),
           # The painted arcade: the arcade, with Magnet Mayhem's painted sprites on the parts it names
           # (tools/theme_arcade_painted.py).
-          "arcade_painted": dict(SHAPE_DEFAULT, **dict(theme_arcade.SHAPE, **theme_arcade_painted.SHAPE))}
+          "arcade_painted": dict(SHAPE_DEFAULT, **dict(theme_arcade.SHAPE, **theme_arcade_painted.SHAPE)),
+          # Retro: the arcade shapes copied (tools/theme_retro.py, tools/theme_retro_painted.py).
+          "retro": dict(SHAPE_DEFAULT, **theme_retro.SHAPE),
+          "retro_painted": dict(SHAPE_DEFAULT, **dict(theme_retro.SHAPE, **theme_retro_painted.SHAPE))}
 PALETTES_DIR = os.path.join(ADDON, "themes", "palettes")
 # Keys a palette must carry — without them generation dies halfway with a KeyError. Say so up front.
 PALETTE_KEYS = ("background", "surface", "surface_soft", "surface_high", "border", "text", "secondary",
@@ -1337,10 +1351,12 @@ SKIN_SCRIPTS = {
     "comic": ("GoSkinComic", RES + "/themes/skins/go_skin_comic.gd"),
     "arcade": ("GoSkinArcade", RES + "/themes/skins/go_skin_arcade.gd"),
     "arcade_painted": ("GoSkinArcadePainted", RES + "/themes/skins/go_skin_arcade_painted.gd"),
+    "retro": ("GoSkinRetro", RES + "/themes/skins/go_skin_retro.gd"),
+    "retro_painted": ("GoSkinRetroPainted", RES + "/themes/skins/go_skin_retro_painted.gd"),
 }
 SKINS_DIR = os.path.join(ADDON, "themes", "skins")
 # The skin scripts that extend another skin script (not `GoSkin`) — their dials include the parent's.
-SKIN_PARENTS = {"arcade_painted": "arcade"}
+SKIN_PARENTS = {"arcade_painted": "arcade", "retro_painted": "retro"}
 
 
 SKIN_SOURCES = {
@@ -1352,6 +1368,8 @@ SKIN_SOURCES = {
     "comic": os.path.join(ADDON, "themes", "skins", "go_skin_comic.gd"),
     "arcade": os.path.join(ADDON, "themes", "skins", "go_skin_arcade.gd"),
     "arcade_painted": os.path.join(ADDON, "themes", "skins", "go_skin_arcade_painted.gd"),
+    "retro": os.path.join(ADDON, "themes", "skins", "go_skin_retro.gd"),
+    "retro_painted": os.path.join(ADDON, "themes", "skins", "go_skin_retro_painted.gd"),
 }
 DIALS_TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skin_dials.json")
 
