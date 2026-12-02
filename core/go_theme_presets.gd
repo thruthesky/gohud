@@ -14,7 +14,7 @@
 class_name GoThemePresets
 extends RefCounted
 
-## The fourteen gohud packs and ships.
+## The sixteen gohud packs and ships.
 const DEFAULT_DARK := &"default_dark"
 const DEFAULT_LIGHT := &"default_light"
 const SCIFI_DARK := &"scifi_dark"
@@ -27,6 +27,11 @@ const MATERIAL_DARK := &"material_dark"
 ## Arcade — painted gradient keys and thick framed boards (`tools/theme_arcade.py`, `GoSkinArcade`).
 const ARCADE_DARK := &"arcade_dark"
 const ARCADE_LIGHT := &"arcade_light"
+## Retro — **a copy of the arcade looks** (`tools/theme_retro.py`, `tools/theme_retro_painted.py`, `GoSkinRetro`,
+## `GoSkinRetroPainted`, `assets/retro_*`, `icons/retro_light`). A game that wants to change the arcade look changes
+## this one: the arcade presets and every game on them stay as they are.
+const RETRO_DARK := &"retro_dark"
+const RETRO_LIGHT := &"retro_light"
 ## Comic — bold ink outlines and a hard shadow (`tools/theme_comic.py`, `GoSkinComic`).
 const COMIC_DARK := &"comic_dark"
 const COMIC_LIGHT := &"comic_light"
@@ -48,6 +53,8 @@ const BUILTIN := {
 	MATERIAL_DARK: FOLDER + "material_dark.tres",
 	ARCADE_DARK: FOLDER + "arcade_dark.tres",
 	ARCADE_LIGHT: FOLDER + "arcade_light.tres",
+	RETRO_DARK: FOLDER + "retro_dark.tres",
+	RETRO_LIGHT: FOLDER + "retro_light.tres",
 	COMIC_DARK: FOLDER + "comic_dark.tres",
 	COMIC_LIGHT: FOLDER + "comic_light.tres",
 	KIDS_DARK: FOLDER + "kids_dark.tres",

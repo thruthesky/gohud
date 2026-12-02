@@ -533,8 +533,10 @@ func _paint() -> void:
 	if ink_end.a > 0.0:
 		var tube := _bar.get_theme_stylebox(&"fill") as GoStyleBoxArcade
 		if tube != null:
-			var skin := GoUi.skin() as GoSkinArcade
-			tube.end_color = Color(skin.vivid(ink_end) if skin != null else ink_end, 1.0)
+			# The arcade skins and their copy (`GoSkinRetro`) know the bright fill of a status colour.
+			var skin := GoUi.skin()
+			var bright: Color = skin.call(&"vivid", ink_end) if skin != null and skin.has_method(&"vivid") else ink_end
+			tube.end_color = Color(bright, 1.0)
 	if is_instance_valid(_ticks): _ticks.queue_redraw()
 
 

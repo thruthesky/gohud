@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GoSkinRetroPainted" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/gohud/themes/skins/go_skin_retro_painted.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+skin_name = "retro_light"
+alert_tint = 0.14
+badge_pad_x = 5
+badge_pad_y = 0
+joystick_base_alpha = 0.5
+joystick_ring_alpha = 0.6
+joystick_ring_width = 3.0
+retro_bar_ticks = 6
+retro_edge = 3
+retro_gloss = 0.85
+retro_lip = 4
+retro_ribbon = 12.0
+retro_scrim_blur = 3.0

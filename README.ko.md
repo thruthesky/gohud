@@ -180,6 +180,7 @@ GoUi.use_preset(GoThemePresets.MEDIEVAL_DARK)   # UI 를 만들기 전에 — �
 | `comic_dark` | 같은 만화 컷의 밤 — 남색 바탕에 분필 잉크, 햇살 노랑 기본 버튼 | `GoSkinComic` |
 | `arcade_light` | Magnet Mayhem의 페인티드 룩 — `GoStyleBoxSprite`로 PNG를 9슬라이스로 그린다. 초록 기본 버튼과 초록 성공 버튼(`GoSuccessButton`), 파란 정보 버튼(`GoInfoButton`), 빨간 위험 버튼과 회색 일반 버튼, 카드·인셋·키캡·금색/빨간 리본·동그란 배지, 기본 아이콘으로 폴백하는 흰 글리프, 흐린 모달 스크림과 여섯 칸 게이지. 변형이 없는 `Button`은 게임처럼 엔진 기본값이다(페인티드 키는 모두 변형). 드롭다운의 화살표와 목록의 라디오 표시도 게임처럼 엔진 것이다. 툴팁·컨테이너 간격·스크롤바도 게임처럼 엔진 것이다. 입력칸·가로 슬라이더·스위치도 페인티드이고, 탭과 세로 슬라이더는 코드로 그린 아케이드 모양을 유지한다 | `GoSkinArcadePainted` |
 | `arcade_dark` | 코드로 그린 오락실의 밤 — 남색 보드와 바탕, 광택이 있는 알약 키, 금색 리본과 여러 칸 게이지 | `GoSkinArcade` |
+| `retro_light` · `retro_dark` | **arcade 를 복사한, 마음대로 고치는 테마** (`GoThemePresets.RETRO_LIGHT` / `RETRO_DARK`): 같은 페인티드 키·카드·금색 리본을 제 색표·생성기(`tools/theme_retro*.py`)·스킨(`GoSkinRetro`, `GoSkinRetroPainted`)·그림(`assets/retro_light/`)으로 그려, 고쳐도 arcade 를 쓰는 게임은 달라지지 않는다. 이미 다른 점: 파란 일반 키, 좁은 알약 여백(좌우 16 dp, 글자 20 dp), 28 dp 리본 제목, 먹색 테두리의 불투명한 흰 HUD 판·알림, 모서리 자석 없음 — 그리고 가볍다: 제 글꼴과 arcade 의 게임 화면(점수판·순위표·스테이지 선택·월드 투어·보상 줄)을 싣지 않아 빌드에 그림 약 0.7 MB 만 들어간다. 글자는 호스트의 글꼴로 그린다. |
 
 에디터에서 고르려면 **프로젝트 설정 → gohud → Theme → Preset**, 설정 리소스에서는 `preset` 칸.
 🔑 `theme`·`skin`·`icons` 를 직접 채우면 그쪽이 프리셋보다 **우선한다** — 프리셋을 고른 뒤 한 칸만

@@ -60,5 +60,14 @@
     "arcade_bar_ticks": 6,
     "arcade_scrim_blur": 0.0
   },
-  "arcade_painted": {}
+  "arcade_painted": {},
+  "retro": {
+    "retro_edge": 3,
+    "retro_lip": 4,
+    "retro_gloss": 0.85,
+    "retro_ribbon": 12.0,
+    "retro_bar_ticks": 6,
+    "retro_scrim_blur": 0.0
+  },
+  "retro_painted": {}
 }
