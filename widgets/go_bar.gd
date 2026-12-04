@@ -158,6 +158,13 @@ enum Readout { NONE, VALUE, FRACTION, PERCENT }
 		label_ink = value
 		_apply_label_style()
 
+## The name's and the readout's edge (dp), as on a touch button's caption: over the game world they read white over
+## `GoSkin.touch_outline_ink()`. 0: no edge, `label_ink` words.
+@export_range(0, 16) var label_outline := 0:
+	set(value):
+		label_outline = value
+		_apply_label_style()
+
 ## The room between the name row and the bar (dp). -1: the theme's `gap_tiny`.
 @export_range(-1, 32) var label_gap := -1:
 	set(value):
@@ -582,11 +589,17 @@ func _place_icon() -> void:
 func _apply_label_style() -> void:
 	if not is_instance_valid(_name_label): return
 	var colour := label_ink if label_ink.a > 0.0 else GoUi.color(GoTheme.SECONDARY)
+	if label_outline > 0: colour = Color.WHITE
 	for label: Label in [_name_label, _value_label]:
 		label.remove_theme_font_size_override(&"font_size")
 		GoStyle.typography(label, GoTheme.ROLE_COMPACT, colour)
 		label.add_theme_color_override(&"font_color", colour)
 		if label_size > 0: label.add_theme_font_size_override(&"font_size", label_size)
+		if label_outline > 0:
+			GoStyle.text_outline(label, label_outline, GoUi.skin().touch_outline_ink())
+		else:
+			label.remove_theme_constant_override(&"outline_size")
+			label.remove_theme_color_override(&"font_outline_color")
 
 
 func _apply_gap() -> void:

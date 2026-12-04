@@ -139,6 +139,14 @@ func _bar_frame(look: StringName) -> void:
 		check(is_equal_approx(progress.value, 0.62), "bar: the ProgressBar keeps the value too")
 	var name_label := bar.find_child("Name", true, false) as Label
 	check(name_label != null and name_label.get_theme_font_size(&"font_size") == 11, "bar: label_size sets the name's size")
+	if name_label != null:
+		bar.label_outline = 4
+		check(name_label.get_theme_color(&"font_color") == Color.WHITE and name_label.get_theme_constant(&"outline_size") == 4
+			and name_label.get_theme_color(&"font_outline_color") == GoUi.skin().touch_outline_ink(),
+			"bar: label_outline makes white words with the touch caption's ink edge")
+		bar.label_outline = 0
+		check(not name_label.has_theme_constant_override(&"outline_size")
+			and name_label.get_theme_color(&"font_color") != Color.WHITE, "bar: label_outline 0 takes the edge off again")
 	var icon := bar.find_child("Icon", true, false) as TextureRect
 	check(icon != null and icon.visible and icon.custom_minimum_size == Vector2(16, 16), "bar: the icon shows at icon_size")
 	var title := bar.find_child("Title", true, false) as HBoxContainer
