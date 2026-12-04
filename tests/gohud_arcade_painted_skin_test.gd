@@ -274,8 +274,24 @@ func _inks(skin: GoSkinArcadePainted) -> void:
 	var label := Label.new()
 	skin.dress_title(label)
 	check(label.get_theme_color(&"font_outline_color") == INK, "dress_title: an INK outline")
-	check(label.get_theme_constant(&"outline_size") == 5, "dress_title: RibbonHeader's outline of 5")
+	check(label.get_theme_constant(&"outline_size") == 18, "dress_title: a thick ink outline of 18")
 	label.free()
+	# Under arcade_light every ribbon title wears the screens' heavy header face: one title style for dialogs and screens.
+	GoUi.use_preset(load("res://addons/gohud/themes/presets/arcade_light.tres") as GoThemePreset)
+	var title := Label.new()
+	skin.dress_title(title)
+	var face := title.get_theme_font(&"font") as FontVariation
+	var plain := GoUi.theme().get_font(&"font", &"Label")
+	var at := skin.title_plate_font_size()
+	check(title.has_theme_font_override(&"font") and face != null
+		and face.base_font == (GoUi.theme().get_font(&"font", &"GoWorldTourTitle") as FontVariation).base_font,
+		"dress_title: the screens' heavy header face (GoWorldTourTitle)")
+	for sample: String in ["NOT ENOUGH", "МАЛО МОНЕТ", "コインが足りない", "코인 부족", "金币不足"]:
+		check(face != null and face.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, at).y
+				<= plain.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, at).y,
+			"dress_title: the heavy face is no taller than the plain title (%s)" % sample)
+	title.free()
+	GoUi.reset()
 
 
 func _scrim(skin: GoSkinArcadePainted) -> void:

@@ -95,8 +95,13 @@ const HUD_RADIUS := 18
 const HUD_OUTLINE := 5
 const HUD_BOTTOM := 8
 const HUD_PAD := 8.0
-## The ribbon title's outline (`RibbonHeader` sets `outline_size` 5 over the `Title` label's 6).
-const RIBBON_TITLE_OUTLINE := 5
+## The ribbon title's outline: a thick ink edge, as on the screens' headers (WORLD TOUR, INBOX).
+const RIBBON_TITLE_OUTLINE := 18
+## The heavy face the screens' headers wear (WORLD TOUR, INBOX): every ribbon title wears it too, one title style.
+const RIBBON_TITLE_FACE := &"GoWorldTourTitle"
+## One title line per script the game shows (Latin, Cyrillic, Japanese, Korean, Chinese): the heavy face is cut by
+## the tallest gap between it and the plain face.
+const RIBBON_TITLE_SAMPLES: Array[String] = ["NOT ENOUGH", "МАЛО МОНЕТ", "コインが足りない", "코인 부족", "金币不足"]
 ## The game's backdrop at full strength: `arcade_scrim_blur` 3 is the game's blur — the mip level read, and the taps
 ## spread twice as far (`BlurBackdrop` `blur_lod` 3.0, `spread` 6.0); the wash is its own.
 const SCRIM_SPREAD_PER_LOD := 2.0
@@ -119,6 +124,10 @@ static var _world_tour_pictures := {}
 static var _world_tour_stage9_detail: AtlasTexture
 static var _symbol_font: Font
 static var _painted_blur: Shader = null
+## The ribbon title's face (`_ribbon_title_face`), built once per heavy face.
+var _ribbon_face: FontVariation = null
+## The heavy face `_ribbon_face` was cut from.
+var _ribbon_source: Font = null
 
 
 ## A painted 9-slice: [param file] from `PAINTED`, [param edge] in texture px (x left, y top, z right, w bottom), drawn
@@ -649,7 +658,43 @@ func dress_title(label: Label) -> void:
 	var ink := look.get_color(&"font_outline_color", variation) if look.has_color(&"font_outline_color", variation) else INK
 	var outline := look.get_constant(&"outline_size", variation) if look.has_constant(&"outline_size", variation) else RIBBON_TITLE_OUTLINE
 	label.add_theme_color_override(&"font_outline_color", ink)
-	label.add_theme_constant_override(&"outline_size", outline)
+	label.add_theme_constant_override(&"outline_size", maxi(outline, RIBBON_TITLE_OUTLINE)) # never thinner than the look's edge
+	# The face itself, not the variation: a surface's density pass (GoStyle.typography) resets a title's variation.
+	if look.has_font(&"font", RIBBON_TITLE_FACE):
+		label.add_theme_font_override(&"font", _ribbon_title_face(look, look.get_font(&"font", variation if not variation.is_empty() else &"Label")))
+
+
+## The heavy face cut to the plain title's line height at the plate's size, in every script it draws: its tall
+## descent would grow every window (a phone's shop windows passed their fit height in seven languages).
+func _ribbon_title_face(look: Theme, plain: Font) -> Font:
+	var heavy := look.get_font(&"font", RIBBON_TITLE_FACE)
+	if _ribbon_face != null and _ribbon_source == heavy: return _ribbon_face
+	_ribbon_source = heavy
+	var at := title_plate_font_size()
+	# A copy owns its fallbacks: a line a fallback draws (Cyrillic, CJK) takes that font's height, not the face's.
+	_ribbon_face = heavy.duplicate() as FontVariation if heavy is FontVariation else FontVariation.new()
+	if not heavy is FontVariation: _ribbon_face.base_font = heavy
+	var fallbacks: Array[Font] = []
+	for fallback: Font in heavy.fallbacks:
+		var cut := FontVariation.new()
+		cut.base_font = fallback
+		fallbacks.append(cut)
+	_ribbon_face.fallbacks = fallbacks
+	# Measured, not derived: cut the face by its Latin line and every fallback by the tallest other script's line.
+	for _pass: int in 2:
+		_ribbon_face.spacing_bottom -= ceili(_over(_ribbon_face, plain, RIBBON_TITLE_SAMPLES.slice(0, 1), at))
+		var over := ceili(_over(_ribbon_face, plain, RIBBON_TITLE_SAMPLES.slice(1), at))
+		for cut: Font in fallbacks: (cut as FontVariation).spacing_bottom -= over
+	return _ribbon_face
+
+
+## How far `face`'s tallest line over `samples` stands above `plain`'s at size `at` (0 when none does).
+static func _over(face: Font, plain: Font, samples: Array[String], at: int) -> float:
+	var over := 0.0
+	for sample: String in samples:
+		over = maxf(over, face.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, at).y
+				- plain.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, at).y)
+	return over
 
 
 ## A scrim is the game's frosted backdrop while `arcade_scrim_blur` is above 0 (it sets the mip level read; 3 is the
