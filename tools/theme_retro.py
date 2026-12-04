@@ -30,8 +30,9 @@ import math
 import re
 
 # The ink outline of a key or a board, and of the small parts (rows, chips, tracks).
-EDGE = 3
-EDGE_SMALL = 2
+# 🕹 Retro (2026-12-03): one step thinner than arcade (3 and 2).
+EDGE = 2
+EDGE_SMALL = 1.5
 # The lip under a key, a small key and a board; how far a pressed key sinks.
 LIP = 4
 LIP_SMALL = 3
@@ -42,7 +43,9 @@ GLOSS = 0.85
 # A window board's frame (dp); a card's, a HUD card's and a menu's are thinner (the board table in `restyle`).
 FRAME = 6
 # The ink outline round a painted key's label (the engine's `outline_size`), and round a small key's.
-TEXT_OUTLINE = 6
+# 🛑 Not under 4: a thinner outline is a hairline that no longer carries a white label on a light key
+#    (`check_contrast.py` `OUTLINE_COUNTS`).
+TEXT_OUTLINE = 5
 TEXT_OUTLINE_SMALL = 4
 # The bar a painted label has to clear at every height of its key — the generator's 4.6, a hair over WCAG's 4.5.
 NEED = 4.6

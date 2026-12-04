@@ -61,7 +61,18 @@ LOCALE_CHAINS = ("world_tour_font", "painted_score_font", "painted_row_font")
 
 # ── The game's constants (`UiTheme`) ──
 WHITE = (1.0, 1.0, 1.0, 1.0)
-INK = (0.113725, 0.137255, 0.25098, 1.0)                 # #1d2340
+INK = (0.164706, 0.196078, 0.376471, 1.0)                # #2a3260 — 🕹 retro (2026-12-03): one step lighter than arcade's #1d2340
+# 🕹 Retro (2026-12-03): the rim of every code-drawn box — the colour the painted sprites' rim has after it was thinned
+#    and lightened (`assets/retro_light/painted`), lighter than the text ink. `thin()` takes one step off a rim's width.
+RIM = (0.270588, 0.309804, 0.494118, 1.0)                # #454f7e
+
+
+def thin(width):
+    """A rim one step thinner: 3 → 2, 4 → 3, 5 → 4 … (a 1 or 2 px line stays). The content margins are not touched, so
+    a box keeps its size and its content only gains the pixel."""
+    return width - 1 if width >= 3 else width
+
+
 CONTROL_BLUE = (0.239216, 0.419608, 1.0, 1.0)            # #3d6bff
 GOLD = (1.0, 0.788235, 0.156863, 1.0)                    # #ffc928
 NOTIF_OWN = (1.0, 0.952941, 0.811765, 1.0)               # #fff3cf (`NotifPlayer`'s cream)
@@ -83,7 +94,7 @@ GREEN = (0.243137, 0.811765, 0.352941, 1.0)              # #3ecf5a (`Big`)
 GREEN_HOVER = (0.333333, 0.862745, 0.439216, 1.0)        # #55dc70
 GREEN_PRESSED = (0.203922, 0.721569, 0.305882, 1.0)      # #34b84e
 DIFF_HOVER = (0.964706, 0.972549, 1.0, 1.0)              # #f6f8ff (`Diff`)
-SMALL_INK = (0.113725, 0.137255, 0.25098, 0.75)          # `SmallLabel`: Color(INK, 0.75)
+SMALL_INK = (0.164706, 0.196078, 0.376471, 0.75)          # `SmallLabel`: Color(INK, 0.75)
 CLEAR = (0.0, 0.0, 0.0, 0.0)
 FIELD_HINT = (0.4, 0.42, 0.53, 1.0)                       # #666b87: a hint grey that still reads (5.2:1 on white)
 FIELD_SHUT = (0.875, 0.875, 0.875, 0.5)                   # the engine's read-only text grey
@@ -91,17 +102,20 @@ PANEL = (1.0, 1.0, 1.0, 1.0)
 PRESSED_TINT = (0.8, 0.8, 0.86, 1.0)
 DISABLED_TINT = (0.6, 0.6, 0.66, 0.85)
 FADED_WHITE = (1.0, 1.0, 1.0, 0.6)
-FLAT_SHADOW = (0.0, 0.0, 0.0, 0.25)                      # `UiTheme.box(shadow = true)`
+FLAT_SHADOW = (0.0, 0.0, 0.0, 0.18)                      # `UiTheme.box(shadow = true)`
 PAINT_PPU = 3.0
 TOUCH_TARGET = 44                                        # `Cfg.Touch.MIN_TARGET` (Apple's 44 pt)
 MAP_PREVIEW_BG = (0.094118, 0.129412, 0.227451, 1.0)    # `Cfg.StagePreview.BACKGROUND` #18213a
 MAP_PREVIEW_RIM = (0.345098, 0.384314, 0.482353, 1.0)   # `MapPreview.BORDER` #58627b
 RIBBON_PPU = 3.4
 KEYCAP_PPU = 5.5
-GLOSS_EDGE = (100, 65, 100, 66)
-KEY_EDGE = (70, 70, 70, 80)
-RIBBON_EDGE = (100, 80, 100, 80)
-CARD_EDGE = (100, 100, 100, 140)
+# 🕹 Retro (2026-12-03): the sprites lost the outer 40 % of their navy rim (and the card its light-blue halo) and the
+#    canvas was cropped by as much, so each edge is arcade's less that crop: the pills and ribbons 4 px, the keycap 3,
+#    the card 11 (a 7 px halo + 4), the slider pills 2.
+GLOSS_EDGE = (96, 61, 96, 62)
+KEY_EDGE = (67, 67, 67, 77)
+RIBBON_EDGE = (96, 76, 96, 76)
+CARD_EDGE = (89, 89, 89, 129)
 INSET_EDGE = (60, 60, 60, 60)
 STAGE_RIBBON_PPU = 2.4
 STAGE_WELL_PPU = 3.0
@@ -125,9 +139,9 @@ DROPDOWN_FONT_SIZE = 17
 HUD_PANEL_PADDING = 8.0
 HUD_BANNER_PADDING = 4.0
 CHIP_FONT_SIZE = 15
-# The slider (`PaintedSlider`): an 80 px tall pill drawn 16 units tall, a 108 px handle drawn 36 units wide.
-BAR_EDGE = (48, 38, 48, 38)
-BAR_PPU = 5.0
+# The slider (`PaintedSlider`): a 76 px tall pill (arcade: 80) drawn 16 units tall, a 108 px handle drawn 36 units wide.
+BAR_EDGE = (46, 36, 46, 36)
+BAR_PPU = 4.75
 BAR_HEIGHT = 16.0
 HANDLE_SIZE = (36, 36)
 # The switch (`PaintedSwitch` `SWITCH_SIZE`): the 186 × 71 pills drawn 76 × 29 units.
@@ -160,17 +174,17 @@ BAR_GREEN_FACE = (0.168627, 0.913725, 0.172549, 1.0)    # #2be92c
 FACES = {
     "rewards/row_cyan.png": ROW_CYAN_FACE, "rewards/row_gold.png": ROW_GOLD_FACE, "rewards/row_done.png": ROW_DONE_FACE,
     "rewards/bar_track.png": BAR_TRACK_FACE, "rewards/bar_blue.png": BAR_BLUE_FACE, "rewards/bar_green.png": BAR_GREEN_FACE,
-    "btn_grey.png": (0.576471, 0.580392, 0.745098, 1.0),     # #9394be
-    "btn_blue.png": (0.227451, 0.47451, 0.988235, 1.0),      # #3a79fc
-    "btn_red.png": (0.964706, 0.231373, 0.219608, 1.0),      # #f63b38
-    "btn_green.png": (0.262745, 0.843137, 0.356863, 1.0),    # #43d75b
-    "btn_white.png": (0.921569, 0.933333, 0.964706, 1.0),    # #ebeef6 (tools/paint_arcade_sign_in.gd)
-    "btn_black.png": (0.141176, 0.14902, 0.176471, 1.0),     # #24262d (tools/paint_arcade_sign_in.gd)
-    "card.png": (0.952941, 0.972549, 0.992157, 1.0),         # #f3f8fd
-    "inset.png": (0.878431, 0.941176, 0.992157, 1.0),        # #e0f0fd
-    "keycap.png": (0.937255, 0.941176, 0.972549, 1.0),       # #eff0f8
-    "ribbon_gold.png": (0.996078, 0.737255, 0.141176, 1.0),  # #febc24
-    "ribbon_red.png": (0.917647, 0.184314, 0.172549, 1.0),   # #ea2f2c
+    "btn_grey.png": (0.619608, 0.623529, 0.772549, 1.0),     # #9e9fc5
+    "btn_blue.png": (0.305882, 0.52549, 0.988235, 1.0),      # #4e86fc
+    "btn_red.png": (0.968627, 0.309804, 0.298039, 1.0),      # #f74f4c
+    "btn_green.png": (0.337255, 0.858824, 0.419608, 1.0),    # #56db6b
+    "btn_white.png": (0.929412, 0.941176, 0.968627, 1.0),    # #edf0f7 (tools/paint_arcade_sign_in.gd)
+    "btn_black.png": (0.227451, 0.235294, 0.258824, 1.0),     # #3a3c42 (tools/paint_arcade_sign_in.gd)
+    "card.png": (0.956863, 0.976471, 0.992157, 1.0),         # #f4f9fd
+    "inset.png": (0.890196, 0.94902, 0.992157, 1.0),        # #e3f2fd
+    "keycap.png": (0.945098, 0.94902, 0.976471, 1.0),       # #f1f2f9
+    "ribbon_gold.png": (0.996078, 0.764706, 0.227451, 1.0),  # #fec33a
+    "ribbon_red.png": (0.92549, 0.266667, 0.254902, 1.0),   # #ec4441
     "stage/window.png": (0.815686, 0.909804, 0.988235, 1.0),        # #d0e8fc
     "stage/world_tour_window.svg": (0.937255, 0.980392, 0.992157, 1.0),  # #eff9fd
     "stage/ribbon_title.png": (0.992157, 0.741176, 0.086275, 1.0),  # #fdbd16
@@ -178,10 +192,10 @@ FACES = {
     "stage/card_current.png": (0.384314, 0.945098, 0.454902, 1.0),  # #62f174
     "stage/card_locked.png": (0.698039, 0.717647, 0.811765, 1.0),   # #b2b7cf
     "stage/well.png": (0.086275, 0.137255, 0.27451, 1.0),           # #162346
-    "slider_track.png": (0.752941, 0.760784, 0.866667, 1.0),  # #c0c2dd
-    "slider_blue.png": (0.086275, 0.509804, 0.996078, 1.0),   # #1682fe
-    "slider_green.png": (0.129412, 0.862745, 0.466667, 1.0),  # #21dc77
-    "slider_cyan.png": (0.156863, 0.831373, 0.968627, 1.0),   # #28d4f7
+    "slider_track.png": (0.776471, 0.784314, 0.878431, 1.0),  # #c6c8e0
+    "slider_blue.png": (0.176471, 0.560784, 0.996078, 1.0),   # #2d8ffe
+    "slider_green.png": (0.215686, 0.878431, 0.521569, 1.0),  # #37e085
+    "slider_cyan.png": (0.243137, 0.847059, 0.972549, 1.0),   # #3ed8f8
 }
 
 # Game variation → its gohud name. The values are what the game aliases; `GAME_ONLY` stays in the game.
@@ -332,6 +346,9 @@ def restyle(pal, consts, boxes, T, flat, C, contrast):
                pressed=False, stroke=False):
         """Small reusable glossy arcade plates; the drawing remains entirely inside its allocated rectangle."""
         lines = ['script = ExtResource("arcade")']
+        if rim == INK:
+            rim = RIM
+        edge = thin(edge)
         lines += ["content_margin_%s = %g" % (side, margin) for side, margin in
                   zip(("left", "top", "right", "bottom"), margins)]
         lines += ["bg_color = %s" % C(top), "bottom_color = %s" % C(bottom),
@@ -344,12 +361,19 @@ def restyle(pal, consts, boxes, T, flat, C, contrast):
         boxes[bid] = ("StyleBox", lines)
         return bid
 
-    def box(bid, bg, radius, border, border_color=INK, shadow=False, margin_h=14.0, margin_v=8.0, bottom=None,
+    def box(bid, bg, radius, border, border_color=RIM, shadow=False, margin_h=14.0, margin_v=8.0, bottom=None,
             outer=None, expand_top=0.0):
         """`UiTheme.box()` (and `chunky_box()` through `bottom` / `outer`) as a StyleBoxFlat sub-resource."""
         lines = ["content_margin_left = %g" % margin_h, "content_margin_top = %g" % margin_v[0],
                  "content_margin_right = %g" % margin_h, "content_margin_bottom = %g" % margin_v[1],
                  "bg_color = %s" % C(bg)]
+        if border_color == INK:
+            border_color = RIM
+        if bottom is not None:
+            bottom = thin(bottom)
+        border = thin(border)
+        if outer is not None and outer[0] == INK:
+            outer = (RIM, thin(outer[1]), outer[2])
         for side in ("left", "top", "right"):
             lines.append("border_width_%s = %d" % (side, border))
         lines.append("border_width_bottom = %d" % (bottom if bottom is not None else border))
@@ -730,10 +754,10 @@ def restyle(pal, consts, boxes, T, flat, C, contrast):
     setT("Label/constants/outline_size", 0)
     setT("GoTitle/font_sizes/font_size", TITLE_FONT_SIZE)
     setT("GoTitle/colors/font_color", C(WHITE))
-    setT("GoTitle/constants/outline_size", 6)
+    setT("GoTitle/constants/outline_size", 5)
     setT("GoTitle/constants/line_spacing", -6)
     setT("GoOutlineLabel/colors/font_color", C(WHITE))
-    setT("GoOutlineLabel/constants/outline_size", 6)
+    setT("GoOutlineLabel/constants/outline_size", 5)
     # The title on a wide ribbon (`GoRibbonWide`): the title's, with the stage ribbons' wider 8 px outline.
     setT("GoRibbonWideTitle/font_sizes/font_size", TITLE_FONT_SIZE)
     setT("GoRibbonWideTitle/colors/font_color", C(WHITE))

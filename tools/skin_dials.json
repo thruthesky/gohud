@@ -62,8 +62,8 @@
   },
   "arcade_painted": {},
   "retro": {
-    "retro_edge": 3,
-    "retro_lip": 4,
+    "retro_edge": 2,
+    "retro_lip": 3,
     "retro_gloss": 0.85,
     "retro_ribbon": 12.0,
     "retro_bar_ticks": 6,
