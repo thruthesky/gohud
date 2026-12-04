@@ -1150,6 +1150,21 @@ func notice_box(accent: Color, compact: bool, alpha := -1.0) -> StyleBox:
 	return surface
 
 
+## 💬 The panel of a callout (`GoNotice.callout`): a short line laid over a fight — a coaching tip. Default: the snackbar's.
+func callout_box() -> StyleBox:
+	return notice_box(Color.TRANSPARENT, true)
+
+
+## The ink of a callout's words and icon. Default: the text colour.
+func callout_ink() -> Color:
+	return GoUi.color(GoTheme.TEXT)
+
+
+## The face of a callout's words; null keeps the theme's label font.
+func callout_font() -> Font:
+	return null
+
+
 ## Change **only the accent color** of a snackbar panel already in place — no new surface is built.
 func tint_notice(box: StyleBox, accent: Color) -> void:
 	if box == null or accent.a <= 0: return

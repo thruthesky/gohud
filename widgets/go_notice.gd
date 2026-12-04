@@ -39,6 +39,15 @@ var alpha := -1.0:
 		if is_inside_tree(): add_theme_stylebox_override(&"panel", _surface())
 
 
+## 💬 **A callout** — the skin's callout pill (`GoSkin.callout_box`) instead of the snackbar's panel: a coaching tip laid
+## over a fight. Style its words with `GoSkin.callout_ink()` and `callout_font()`.
+var callout := false:
+	set(value):
+		callout = value
+		_styled_tone = null
+		if is_inside_tree(): add_theme_stylebox_override(&"panel", _surface())
+
+
 func _init() -> void:
 	name = "Notice"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -78,7 +87,7 @@ func _on_ui_changed() -> void:
 	theme = GoUi.theme()
 	_styled_tone = null
 	# 🔑 The panel of composite content (`set_content`) carries that content's accent color — rebuild it only for text notices.
-	if not is_instance_valid(_content): add_theme_stylebox_override(&"panel", _surface())
+	if callout or not is_instance_valid(_content): add_theme_stylebox_override(&"panel", _surface())
 
 
 ## Text shown as-is. `tone` is a color token name (`GoTheme.SUCCESS`, …).
@@ -130,7 +139,7 @@ func set_content(content: Control, accent := Color.TRANSPARENT, compact := false
 	# 🛑 Set every `mouse_filter` in the content to IGNORE as well — `mouse_behavior_recursive` blocks the input but leaves the values
 	#    alone, which breaks code that checks "nodes inside a notice take no input" by reading those values (host checks, layout logic that reads `mouse_filter`) (2026-09-12, derived game loot-icons).
 	_ignore_content_input(content)
-	add_theme_stylebox_override(&"panel", GoUi.skin().notice_box(accent, compact, alpha))
+	add_theme_stylebox_override(&"panel", GoUi.skin().callout_box() if callout else GoUi.skin().notice_box(accent, compact, alpha))
 	show()
 
 
@@ -152,7 +161,7 @@ func preferred_width(limit: float) -> float:
 
 
 func _surface(accent := Color.TRANSPARENT) -> StyleBox:
-	return GoUi.skin().notice_box(accent, true, alpha)
+	return GoUi.skin().callout_box() if callout else GoUi.skin().notice_box(accent, true, alpha)
 
 
 ## Keeps the content subtree from eating world input — pressing on the snackbar still reaches the screen underneath.
