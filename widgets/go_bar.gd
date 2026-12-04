@@ -412,7 +412,11 @@ func alert_amount() -> float:
 ## ⏱ Moves the hit and the warning on by [param delta] seconds. `_process` calls it; a test calls it by hand.
 func advance(delta: float) -> void:
 	motion.advance(delta)
-	_column.position.x = hit_offset()
+	# Offsets, not position: a position written before the first layout keeps that width in offset_right for good.
+	var swing := hit_offset()
+	if _column.offset_left != swing: # an unchanged write still relayouts the column every frame
+		_column.offset_left = swing
+		_column.offset_right = swing
 	var flash := hit_flash() * HIT_FLASH
 	_column.modulate = Color(1.0 + flash, 1.0 + flash, 1.0 + flash)
 	if alert: _paint()

@@ -69,6 +69,7 @@ func _initialize() -> void:
 	await _icon_lookup()
 	await _icon_buttons_example()
 	await _theme_follow()
+	await _bar_column_width()
 	await _list_lab()
 	await _edge_bars()
 	await _grid_contract()
@@ -2437,6 +2438,29 @@ func _theme_follow() -> void:
 	bar.queue_free(); slot.queue_free(); badge.queue_free()
 	await frames(1)
 	section("theme follows")
+
+
+# ── Bar column width ──────────────────────────────────────────────────
+
+## A hit swing written before the bar's first layout must not keep the column wider than the bar (2026-12-04: a named
+## HUD bar drew 118dp past its own rect, under the button beside it).
+func _bar_column_width() -> void:
+	var box := VBoxContainer.new()
+	root.add_child(box)
+	var bar := GoBar.new()
+	bar.label_text = "MAGNET POWER"
+	bar.readout = GoBar.Readout.PERCENT
+	bar.icon_beside = true
+	box.add_child(bar)
+	bar.advance(0.0) # the first _process, before any layout
+	box.size = Vector2(240.0, 0.0)
+	await frames(3)
+	var column := bar.get_node(^"Column") as Control
+	check(is_equal_approx(column.size.x, bar.size.x),
+			"bar: the column is the bar's width (%s vs %s)" % [column.size.x, bar.size.x])
+	box.queue_free()
+	await frames(1)
+	section("bar column width")
 
 
 # ── Helpers ───────────────────────────────────────────────────────────
