@@ -79,6 +79,16 @@ const NOTIF_RADIUS := 16
 const NOTIF_OUTLINE := 3
 const NOTIF_BOTTOM := 5
 const NOTIF_PAD := Vector2(12.0, 2.0)
+## The callout capsule (`callout_box`).
+const CALLOUT_TOP := Color("#fbfcff")
+const CALLOUT_BOTTOM := Color("#bcc5f0")
+const CALLOUT_RING_TOP := Color("#ffffff")
+const CALLOUT_RING_BOTTOM := Color("#aab5e6")
+const CALLOUT_RING := 2.0
+const CALLOUT_OUTLINE := 3.0
+const CALLOUT_RADIUS := 64.0
+const CALLOUT_PAD := Vector2(14.0, 5.0)
+const CALLOUT_EMBOLDEN := 0.9 # the label face made heavier, as the mockup's words
 ## The HUD panel (`UiTheme.arcade_panel_box(Cfg.Hud.PANEL_PADDING)`: `chunky_box(PANEL, 18, pad + 5, pad, 5, 8,
 ## CONTROL_BLUE, true)`), at the desktop padding (8; the game's touch screens use 4).
 const HUD_RADIUS := 18
@@ -212,6 +222,44 @@ func notice_box(accent: Color, _compact: bool, alpha := -1.0) -> StyleBox:
 	face.content_margin_bottom = NOTIF_PAD.y + NOTIF_BOTTOM
 	tint_notice(face, accent)
 	return fade_box(face, alpha if alpha >= 0.0 else _config_alpha(GoTheme.BOX_NOTICE))
+
+
+## 💬 A callout is a capsule board: the INK outline, a thin pale ring inside it, and a well running from white at the top
+## to periwinkle below, no lip — Magnet Mayhem's coaching tip (its UX review mockup, 2026-12-04). Fully round ends.
+func callout_box() -> StyleBox:
+	var face := GoStyleBoxArcade.new()
+	face.bg_color = CALLOUT_TOP
+	face.bottom_color = CALLOUT_BOTTOM
+	face.frame = CALLOUT_RING
+	face.frame_color = CALLOUT_RING_TOP
+	face.frame_bottom = CALLOUT_RING_BOTTOM
+	face.border_color = INK
+	face.border_width = CALLOUT_OUTLINE
+	face.lip = 0.0
+	face.radius = CALLOUT_RADIUS
+	face.shine = 0.0
+	face.content_margin_left = CALLOUT_PAD.x
+	face.content_margin_right = CALLOUT_PAD.x
+	face.content_margin_top = CALLOUT_PAD.y
+	face.content_margin_bottom = CALLOUT_PAD.y
+	return face
+
+
+## A callout's words and icon: INK.
+func callout_ink() -> Color:
+	return INK
+
+
+## A callout's words: the theme's label face (Nunito Bold, its CJK fallbacks) made heavier (CALLOUT_EMBOLDEN), as the
+## mockup's. 🛑 Not Nunito-Black.ttf: it is a subset (digits), so the letters fell back to the unemboldened Bold.
+func callout_font() -> Font:
+	var look := GoUi.theme()
+	var body: Font = look.get_font(&"font", &"Label") if look != null else null
+	if body == null: return null
+	var face := FontVariation.new()
+	face.base_font = body
+	face.variation_embolden = CALLOUT_EMBOLDEN
+	return face
 
 
 ## The accent paints the rim (gold lays it on cream); no accent leaves the pill as it is.
