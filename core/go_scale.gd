@@ -245,8 +245,8 @@ static func window_scale_for(short_px: float) -> float:
 ##   for, and the window term gets them at least the reference look.
 ## · `GoConfig.user_scale` (the player's UI size) multiplies the result, inside the same limits.
 ## · Limits, in order: the canvas short side never below `GoConfig.min_canvas_short` units (the narrowest layout the app
-##   supports); then one unit never below one OS dp (`gain × user ≥ 1` — a 48-unit button stays a 48 dp touch target),
-##   which wins over the first.
+##   supports); then one unit never below `GoConfig.min_dp_per_unit` OS dp (1 by default: `gain × user ≥ 1` — a 48-unit
+##   button stays a 48 dp touch target), which wins over the first.
 static func curve(inputs: Dictionary) -> Dictionary:
 	var settings := GoUi.config
 	var window: Vector2i = inputs.get("window", Vector2i.ZERO)
@@ -274,8 +274,9 @@ static func curve(inputs: Dictionary) -> Dictionary:
 	if settings.min_canvas_short > 0.0 and short_px / factor < settings.min_canvas_short:
 		factor = short_px / settings.min_canvas_short
 		limit = "min_canvas"
-	if factor < os_scale:
-		factor = os_scale
+	var floor_factor := os_scale * clampf(settings.min_dp_per_unit, 0.25, 1.0)
+	if factor < floor_factor:
+		factor = floor_factor
 		limit = "dp_floor"
 	return {"os_scale": os_scale, "short_dp": short_dp, "bp": bp, "handheld": handheld, "gain": gain,
 		"window_scale": window_scale, "user_scale": user, "factor": factor, "logical": Vector2(window) / factor,

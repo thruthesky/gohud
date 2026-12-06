@@ -280,7 +280,8 @@ gets a 2× window term. `max_window_scale` (4.0) caps this term, not the final f
 the breakpoint stays in OS dp. Explicit desktop identity prevents effective Windows DPI from selecting handheld
 density; unknown devices keep the physical-diagonal fallback. `user_scale` multiplies the same curve.
 `min_canvas_short` limits enlargement to keep the canvas usable; the one-OS-dp floor takes precedence if the two
-limits conflict. `clamp` names the applied limit: `""`, `"max_window"`, `"min_canvas"` or `"dp_floor"`.
+limits conflict. `min_dp_per_unit` (1.0) lowers that floor: with 0.6 a `min_canvas_short` of 400 draws a 384 dp phone
+or a narrow desktop window as a 400-unit canvas — a smaller HUD instead of a crowded one. `clamp` names the applied limit: `""`, `"max_window"`, `"min_canvas"` or `"dp_floor"`.
 
 ```gdscript
 GoUi.config.scale_enabled = true
