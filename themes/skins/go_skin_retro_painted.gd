@@ -30,7 +30,10 @@ const PAINTED := "res://addons/gohud/assets/retro_light/painted/"
 const BLUR_SHADER_PATH := "res://addons/gohud/themes/skins/retro_painted_blur.gdshader"
 
 ## The game's ink, white and paints (`UiTheme` `INK`, `PANEL`, `GOLD`, `GREEN`, `CONTROL_BLUE`).
-const INK := Color("#1d2340")
+const INK := Color("#2a3260")
+## 🕹 Retro (2026-12-03): the rim of every code-drawn part — the painted sprites' rim colour (the art's navy, thinned and
+## lightened one step), lighter than the text ink so a thin line reads as a line and not as a frame.
+const RIM := Color("#454f7e")
 ## 🕹 Retro: the panel white is solid (arcade: 0.9) — over a bright 3D scene the thinned white read as grey.
 const PANEL := Color(1.0, 1.0, 1.0, 1.0)
 const GOLD := Color("#ffc928")
@@ -42,26 +45,28 @@ const CONTROL_BLUE := Color("#3d6bff")
 const NOTIF_OWN := Color("#fff3cf")
 
 ## The painted card (`UiTheme` `PaintedCard`): its edge, scale and the clear room inside it (dp: sides, top, bottom).
-const CARD_EDGE := Vector4(100.0, 100.0, 100.0, 140.0)
+## 🕹 Retro (2026-12-03): the art lost its halo and 40 % of its rim and was cropped by as much — the edges are arcade's
+## less that crop (card 11 px, pills and ribbons 4, keycap 3), as in `tools/theme_retro_painted.py`.
+const CARD_EDGE := Vector4(89.0, 89.0, 89.0, 129.0)
 const PAINT_PPU := 3.0
 const CARD_PAD := Vector3(24.0, 20.0, 22.0)
 ## The colour the card shows under its text — the centre pixel of `card.png` (243, 248, 253), the generator's
 ## `FACES["card.png"]`. A board's `face_color` is this times its tint, alpha included, as the generator writes it.
-const CARD_FACE := Color(0.952941, 0.972549, 0.992157, 1.0)
+const CARD_FACE := Color("#f4f9fd")
 ## The gold ribbon (`UiTheme` `RibbonTitle`).
-const RIBBON_EDGE := Vector4(100.0, 80.0, 100.0, 80.0)
+const RIBBON_EDGE := Vector4(96.0, 76.0, 96.0, 76.0)
 const RIBBON_PPU := 3.4
 const RIBBON_PAD := Vector3(22.0, 6.0, 12.0)
 ## The colour the ribbon shows under the title — the centre pixel of `ribbon_gold.png` (#febc24), the generator's
 ## `FACES["ribbon_gold.png"]`. 🛑 Not `GOLD` (#ffc928): that is the paint's name, not what the art shows.
-const RIBBON_FACE := Color(0.996078, 0.737255, 0.141176, 1.0)
+const RIBBON_FACE := Color("#fec33a")
 ## The keycap (`UiTheme.keycap_box()` / `KeycapPanel`).
-const KEYCAP_EDGE := Vector4(70.0, 70.0, 70.0, 80.0)
+const KEYCAP_EDGE := Vector4(67.0, 67.0, 67.0, 77.0)
 const KEYCAP_PPU := 5.5
 const KEYCAP_PAD := Vector3(9.0, 1.0, 5.0)
 ## The colour the keycap shows under its word — the centre pixel of `keycap.png` (#eff0f8), the generator's
 ## `FACES["keycap.png"]`, not plain white.
-const KEYCAP_FACE := Color(0.937255, 0.941176, 0.972549, 1.0)
+const KEYCAP_FACE := Color("#f1f2f9")
 ## The round badges (240 px; the game draws them whole, as the 3-2-1 / GO! discs): a 4 px strip through the middle is
 ## all that stretches, so a wide count draws a pill with round ends and one digit a disc (`keep_corners`).
 ## 🛑 Not a wider strip: a count is drawn far smaller than the edges, and dropping a 40 px middle band out of a disc
@@ -71,10 +76,10 @@ const BADGE_EDGE := Vector4(118.0, 118.0, 118.0, 118.0)
 ##    (`tools/theme_retro_painted.py`). `face_color` is never drawn; it is what the count's ink is measured against.
 ## 🛑 Not `CONTROL_BLUE` / `GREEN`: those are the paints' names, and the blue disc is darker under its count
 ##    (#1c63f8, 4.6:1 for white) than `CONTROL_BLUE` (4.43:1) — the badge check read the wrong face (2026-10-13).
-const BADGE_BLUE_FACE := Color("#1c63f8")
-const BADGE_GREEN_FACE := Color("#21d270")
+const BADGE_BLUE_FACE := Color("#3373f9")
+const BADGE_GREEN_FACE := Color("#37d77e")
 ## The red disc's (`badge_red.png`, a claimable count): 6.4:1 for white.
-const BADGE_RED_FACE := Color("#be0f11")
+const BADGE_RED_FACE := Color("#c52729")
 ## What the painted disc's lower rim weighs more than its top: the count's bottom padding grows by this (dp), so a digit
 ## sits on the face's middle instead of a hair low.
 const BADGE_LIFT := 1.0
@@ -84,34 +89,36 @@ const BADGE_OUTLINE := 0.16
 const CARD_ACCENT_TINT := 0.18
 ## The notification pill (`UiTheme` `Notif`: `chunky_box(PANEL, 16, 12, 2, 3, 5, CONTROL_BLUE, true)`).
 const NOTIF_RADIUS := 16
-const NOTIF_OUTLINE := 3
-const NOTIF_BOTTOM := 5
-const NOTIF_PAD := Vector2(12.0, 2.0)
+## 🕹 Retro (2026-12-03): the rim one step thinner (3 → 2, bottom 5 → 4); the padding grew by that 1, so the pill keeps its size.
+const NOTIF_OUTLINE := 2
+const NOTIF_BOTTOM := 4
+const NOTIF_PAD := Vector2(12.0, 3.0)
 ## The HUD panel (`UiTheme.arcade_panel_box(Cfg.Hud.PANEL_PADDING)`: `chunky_box(PANEL, 18, pad + 5, pad, 5, 8,
 ## CONTROL_BLUE, true)`), at the desktop padding (8; the game's touch screens use 4).
 ## 🕹 Retro: an ink rim (3, bottom 5) as on a keycap, radius 16 — arcade's thick blue rim (5, bottom 8, radius 18)
 ##    outweighed the small keys of a phone HUD.
 const HUD_RADIUS := 16
-const HUD_OUTLINE := 3
-const HUD_BOTTOM := 5
-const HUD_PAD := 8.0
+## 🕹 Retro (2026-12-03): one step thinner again (3 → 2, bottom 5 → 4); the padding grew by that 1, so a panel keeps its size.
+const HUD_OUTLINE := 2
+const HUD_BOTTOM := 4
+const HUD_PAD := 9.0
 ## The ribbon title's outline (`RibbonHeader` sets `outline_size` 5 over the `Title` label's 6).
-const RIBBON_TITLE_OUTLINE := 5
+const RIBBON_TITLE_OUTLINE := 4
 ## The game's backdrop at full strength: `retro_scrim_blur` 3 is the game's blur — the mip level read, and the taps
 ## spread twice as far (`BlurBackdrop` `blur_lod` 3.0, `spread` 6.0); the wash is its own.
 const SCRIM_SPREAD_PER_LOD := 2.0
 const SCRIM_WASH := Color(0.12, 0.28, 0.6, 0.22)
 ## The bar's chunk lines (`BarSegments`: 3 px INK).
-const TICK_WIDTH := 3.0
+const TICK_WIDTH := 2.0
 ## The HUD bar's groove (`UiTheme.BAR_BG`), its corner and its rim.
-const BAR_BG := Color("#d9deef")
+const BAR_BG := Color("#dce1f1")
 const BAR_RADIUS := 9
-const BAR_OUTLINE := 3
+const BAR_OUTLINE := 2
 ## The HUD's alert red (`UiTheme.READY_RED`, the look's `alert` token too) and the repulse gauge's board
 ## (`HUD._repulse_box`).
 const READY_RED := Color("#e8332f")
 const GAUGE_RADIUS := 14
-const GAUGE_OUTLINE := 3
+const GAUGE_OUTLINE := 2
 const GAUGE_PAD := Vector2(14.0, 8.0)
 
 static var _textures := {}
@@ -177,7 +184,7 @@ func hud_panel_box(accent := Color.TRANSPARENT, alpha := -1.0) -> StyleBoxFlat:
 	face.set_corner_radius_all(HUD_RADIUS)
 	face.set_border_width_all(HUD_OUTLINE)
 	face.border_width_bottom = HUD_BOTTOM
-	face.border_color = INK if accent.a <= 0.0 else Color(accent, 1.0)
+	face.border_color = RIM if accent.a <= 0.0 else Color(accent, 1.0)
 	face.anti_aliasing = true
 	face.content_margin_left = HUD_PAD + HUD_OUTLINE
 	face.content_margin_right = HUD_PAD + HUD_OUTLINE
@@ -209,7 +216,7 @@ func notice_box(accent: Color, _compact: bool, alpha := -1.0) -> StyleBox:
 	face.set_corner_radius_all(NOTIF_RADIUS)
 	face.set_border_width_all(NOTIF_OUTLINE)
 	face.border_width_bottom = NOTIF_BOTTOM
-	face.border_color = INK
+	face.border_color = RIM
 	face.anti_aliasing = true
 	face.content_margin_left = NOTIF_PAD.x
 	face.content_margin_right = NOTIF_PAD.x
@@ -246,6 +253,10 @@ static func _near(a: Color, b: Color) -> bool:
 func badge_box(ink_color: Color) -> StyleBox:
 	var file := _badge_file(ink_color)
 	var face := _sprite(file, BADGE_EDGE, PAINT_PPU)
+	# 🕹 Retro: the discs are no longer one size (the blue and green lost part of their navy rim, the red has none) —
+	#    the corners are each art's own, a 4 px strip left in the middle.
+	var corner := (face.texture.get_width() - 4.0) * 0.5
+	face.edge = Vector4(corner, corner, corner, corner)
 	face.keep_corners = true
 	face.face_color = {"badge_green.png": BADGE_GREEN_FACE, "badge_red.png": BADGE_RED_FACE}.get(file, BADGE_BLUE_FACE)
 	face.content_margin_left = badge_pad_x
@@ -334,7 +345,7 @@ func progress_fill_box(ink_color: Color) -> StyleBox:
 	var tube := key(vivid(Color(ink_color, 1.0)), GoUi.metric(GoTheme.RADIUS_SMALL), 0, 2)
 	tube.bottom_color = Color(0, 0, 0, 0)
 	tube.shade_color = Color(0, 0, 0, 0)
-	tube.border_color = INK
+	tube.border_color = RIM
 	return tube
 
 
@@ -358,7 +369,7 @@ func bar_frame_box() -> StyleBox:
 	groove.bg_color = BAR_BG
 	groove.set_corner_radius_all(BAR_RADIUS)
 	groove.set_border_width_all(BAR_OUTLINE)
-	groove.border_color = INK
+	groove.border_color = RIM
 	groove.set_content_margin_all(BAR_OUTLINE)
 	groove.anti_aliasing = true
 	return groove
@@ -380,7 +391,7 @@ func hud_gauge_box(lit: bool) -> StyleBox:
 	face.bg_color = PANEL
 	face.set_corner_radius_all(GAUGE_RADIUS)
 	face.set_border_width_all(GAUGE_OUTLINE)
-	face.border_color = READY_RED if lit else INK
+	face.border_color = READY_RED if lit else RIM
 	face.shadow_color = Color(0.0, 0.0, 0.0, 0.25)
 	face.shadow_size = 1
 	face.shadow_offset = Vector2(0.0, 4.0)
@@ -397,9 +408,9 @@ func hud_key_hint_box() -> StyleBox:
 	var cap := StyleBoxFlat.new()
 	cap.bg_color = KEY_HINT_FILL
 	cap.set_corner_radius_all(8)
-	cap.set_border_width_all(3)
-	cap.border_width_bottom = 5
-	cap.border_color = INK
+	cap.set_border_width_all(2)
+	cap.border_width_bottom = 4
+	cap.border_color = RIM
 	cap.content_margin_left = 6.0
 	cap.content_margin_right = 6.0
 	cap.content_margin_top = 4.0
@@ -437,7 +448,7 @@ func nameplate_box(fill: Color) -> StyleBox:
 	box.bg_color = Color(fill, 0.92)
 	box.set_corner_radius_all(8)
 	box.set_border_width_all(2)
-	box.border_color = INK
+	box.border_color = RIM
 	box.content_margin_left = 6.0
 	box.content_margin_right = 6.0
 	box.content_margin_top = 0.0
@@ -542,7 +553,7 @@ func symbol_font() -> Font:
 func draw_bar_ticks(canvas: CanvasItem, rect: Rect2, count: int) -> void:
 	for index in range(1, count):
 		var x := roundf(rect.position.x + rect.size.x * float(index) / float(count))
-		canvas.draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), INK, TICK_WIDTH)
+		canvas.draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), RIM, TICK_WIDTH)
 
 
 # ── Key hints ─────────────────────────────────────────────────────────
@@ -900,10 +911,10 @@ const CLOSE_KEY_RECT := Rect2(-25.0, -20.0, 48.0, 48.0)
 ## The red disc (`close_key.png`, 138 x 138: btn_red's red and lip with no white glare, `tools/paint_arcade_close_key.gd`):
 ## its four 69 px corners and no middle — a key up to 69 dp square at this scale draws only the corners, so it is
 ## round. The danger button's tints and face.
-const CLOSE_KEY_EDGE := Vector4(69.0, 69.0, 69.0, 69.0)
+const CLOSE_KEY_EDGE := Vector4(65.0, 65.0, 65.0, 65.0)
 const CLOSE_KEY_PPU := 2.0
 ## The colour the red disc shows under the cross — the danger button's `face_color` (the centre of `btn_red.png`).
-const CLOSE_KEY_FACE := Color(0.964706, 0.231373, 0.219608, 1.0)
+const CLOSE_KEY_FACE := Color("#f14b49")
 ## The painted buttons' pressed and disabled tints (`tools/theme_retro_painted.py`).
 const PRESSED_TINT := Color(0.8, 0.8, 0.86, 1.0)
 const DISABLED_TINT := Color(0.6, 0.6, 0.66, 0.85)

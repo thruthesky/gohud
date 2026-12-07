@@ -197,11 +197,21 @@ signal changed_settings
 		_rescale()
 
 ## The shortest the canvas may get (units) — the narrowest layout the project supports. A large `user_scale` on a small
-## phone stops here. 0 is no limit. The 1-dp floor (`GoScale.curve`) still wins over it.
+## phone stops here, and a canvas that would be narrower is drawn smaller instead. 0 is no limit. The dp floor
+## (`min_dp_per_unit`, 1 dp by default) still wins over it.
 @export_range(0.0, 2000.0) var min_canvas_short := 0.0:
 	set(value):
 		if is_equal_approx(min_canvas_short, value): return
 		min_canvas_short = value
+		_rescale()
+
+## The fewest OS dp one unit may be drawn at (`GoScale.curve`'s floor). 1.0 (the default) keeps a 48-unit button a 48 dp
+## touch target, so `min_canvas_short` cannot shrink the UI under dp. A project whose HUD must keep its layout in a window
+## or on a phone narrower than `min_canvas_short` lowers it (0.6: a 400-unit canvas down to a 240 dp short side).
+@export_range(0.25, 1.0, 0.01) var min_dp_per_unit := 1.0:
+	set(value):
+		if is_equal_approx(min_dp_per_unit, value): return
+		min_dp_per_unit = value
 		_rescale()
 
 ## ♿ The player's UI size — one multiplier on the whole curve (`GoScale.curve`), inside its limits: 0.9 small, 1.0 normal,

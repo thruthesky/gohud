@@ -1245,7 +1245,7 @@ func _first_label_text(node: Node) -> String:
 ## reference size). The pure-function checks are written against the kit's defaults, so `_scale` runs them on a
 ## default config's values and puts the host's back afterwards.
 const HOST_SCALE_KEYS: Array[StringName] = [&"mobile_max_dp", &"tablet_max_dp", &"read_gain_mobile", &"read_gain_tablet",
-	&"read_gain_desktop", &"desktop_ui_gain", &"reference_short_side", &"max_window_scale", &"min_canvas_short", &"user_scale"]
+	&"read_gain_desktop", &"desktop_ui_gain", &"reference_short_side", &"max_window_scale", &"min_canvas_short", &"min_dp_per_unit", &"user_scale"]
 
 
 func _scale() -> void:
@@ -1318,6 +1318,18 @@ func _scale_curve() -> void:
 	var large := GoScale.curve(phone)
 	check(near(float(large["logical"].x), 320.0, 0.01) and str(large["clamp"]) == "min_canvas", "curve: a large UI stops at min_canvas_short")
 	settings.user_scale = 1.0
+	settings.min_canvas_short = 400.0
+	check(near(float(GoScale.curve(phone)["logical"].x), 384.0 / 1.0, 0.01) and str(GoScale.curve(phone)["clamp"]) == "dp_floor",
+		"curve: min_canvas_short never shrinks the UI under 1 dp by default")
+	var floor_saved := settings.min_dp_per_unit
+	settings.min_dp_per_unit = 0.6
+	var narrow := GoScale.curve(phone)
+	check(near(float(narrow["logical"].x), 400.0, 0.01) and str(narrow["clamp"]) == "min_canvas" and near(float(narrow["dp_per_unit"]), 0.96, 0.001),
+		"curve: a lower min_dp_per_unit lets min_canvas_short draw a narrow screen smaller")
+	var tiny := GoScale.curve({"window": Vector2i(400, 900), "screen": Vector2i(400, 900), "dpi": 192.0, "raw_scale": 2.0, "native": false, "desktop": true})
+	check(near(float(tiny["factor"]), 1.2, 0.001) and str(tiny["clamp"]) == "dp_floor", "curve: the lowered floor still stops the shrinking")
+	settings.min_dp_per_unit = floor_saved
+	settings.min_canvas_short = 320.0
 	GoScale.simulate({"size": Vector2i(3840, 2160), "handheld": false, "screen_scale": 2.0})
 	var sim := GoScale.device_inputs(Vector2i(640, 480))
 	check(sim["window"] == Vector2i(3840, 2160) and near(float(sim["raw_scale"]), 2.0, 0.001) and not bool(sim["native"]) and bool(sim["desktop"]),

@@ -27,9 +27,9 @@ extends GoSkin
 
 @export_group("Arcade dials")
 ## The ink outline of a part this skin paints (dp).
-@export var retro_edge := 3
+@export var retro_edge := 2
 ## The lip under a part you press (dp) — keys, chips, slots, the FAB; it goes when the part is pressed.
-@export var retro_lip := 4
+@export var retro_lip := 3
 ## The white gloss stroke on a painted part (0–1).
 @export var retro_gloss := 0.85
 ## The swallow-tailed ends of a window's title banner (dp) — 0 draws a plain gold key.
@@ -46,7 +46,7 @@ const POP := Vector2(0.94, 0.94)
 const POP_DOWN := 0.05
 const POP_BACK := 0.22
 ## The ink outline round a white title (the engine's `outline_size`).
-const TITLE_OUTLINE := 6
+const TITLE_OUTLINE := 5
 ## How faint the night ink is mixed: on a dark page the ink is the page, much deeper (`tools/theme_retro.py` `ink()`).
 const NIGHT_INK := 0.55
 ## The least saturation of the small keys' lavender (`tools/theme_retro.py` `LAVENDER_SATURATION`).
@@ -210,7 +210,7 @@ func disc_box(diameter: float, accent: Color, fill_alpha := 0.14, edge_alpha := 
 		face.draw_center = false
 	if edge_alpha >= 0.99:
 		face.border_color = Color(accent, 1.0)
-		face.border_width = 3.0
+		face.border_width = 2.0
 	face.set_content_margin_all(0)
 	return face
 
@@ -221,7 +221,7 @@ func section_box() -> StyleBox:
 	var face := StyleBoxFlat.new()
 	face.draw_center = false
 	face.border_color = ink()
-	face.border_width_bottom = 3
+	face.border_width_bottom = 2
 	face.set_corner_radius_all(2)
 	face.content_margin_bottom = 5
 	return section_rhythm(face)
@@ -373,7 +373,7 @@ func nav_bar_box(vertical: bool) -> StyleBox:
 	var face := StyleBoxFlat.new()
 	face.bg_color = GoUi.color(GoTheme.SURFACE)
 	face.border_color = ink()
-	if not vertical: face.border_width_top = 3
+	if not vertical: face.border_width_top = 2
 	face.set_content_margin_all(0)
 	return face
 
@@ -391,7 +391,7 @@ func app_bar_box(scrolled: bool) -> StyleBox:
 	var face := StyleBoxFlat.new()
 	face.bg_color = GoUi.color(GoTheme.SURFACE)
 	face.border_color = ink()
-	face.border_width_bottom = 3
+	face.border_width_bottom = 2
 	if scrolled:
 		face.shadow_color = Color(GoUi.color(GoTheme.SHADOW), float_shadow_alpha * 0.5)
 		face.shadow_size = maxi(2, roundi(float_shadow_size * 0.5))
