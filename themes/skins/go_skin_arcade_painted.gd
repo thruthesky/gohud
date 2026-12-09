@@ -30,6 +30,9 @@ const GOLD := Color("#ffc928")
 const KEY_HINT_FILL := Color("#6c7aa8")
 const GREEN := Color("#3ecf5a")
 const CONTROL_BLUE := Color("#3d6bff")
+## The corner board's row rims (`mini_row_box`): sky blue, and a deep gold round the own row.
+const MINI_ROW_RIM := Color("#4aa3f0")
+const MINI_OWN_RIM := Color("#c8901a")
 ## The player's own notification is a gold rim on this cream (`UiTheme` `NotifPlayer`).
 const NOTIF_OWN := Color("#fff3cf")
 
@@ -516,6 +519,25 @@ func nameplate_outline(own: bool) -> int:
 ## The game's plate name edge: INK.
 func nameplate_outline_ink() -> Color:
 	return INK
+
+
+## The game's corner board: CARD_FACE, a 2 px INK rim, radius 12, a hard 3 px INK drop under it.
+func mini_board_box() -> StyleBox:
+	var box := super() as StyleBoxFlat
+	box.bg_color = CARD_FACE
+	box.border_color = INK
+	box.shadow_color = Color(INK, 0.35)
+	return box
+
+
+## The game's corner board rows: white with a MINI_ROW_RIM rim; the own row GOLD with a MINI_OWN_RIM rim; the hot row
+## ringed in a GOLD glow.
+func mini_row_box(own: bool, hot: bool) -> StyleBox:
+	var box := super(own, hot) as StyleBoxFlat
+	box.bg_color = GOLD if own else Color.WHITE
+	box.border_color = MINI_OWN_RIM if own else MINI_ROW_RIM
+	if hot: box.shadow_color = Color(GOLD, 0.9)
+	return box
 
 
 ## The game's touch stick (`TouchControls._draw_stick`): the painted dish and knob.

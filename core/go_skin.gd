@@ -1681,6 +1681,42 @@ func nameplate_outline_ink() -> Color:
 	return Color.BLACK
 
 
+## 📋 A `GoMiniBoard`'s card — a small corner board (a mode's clock and a few standings rows) that must hide as little
+## of the play as it can. The default is the `surface` colour with a thin `text` rim and a 2 px drop under it.
+func mini_board_box() -> StyleBox:
+	var box := StyleBoxFlat.new()
+	box.bg_color = GoUi.color(GoTheme.SURFACE)
+	box.set_corner_radius_all(12)
+	box.set_border_width_all(2)
+	box.border_color = GoUi.color(GoTheme.TEXT)
+	box.shadow_color = Color(GoUi.color(GoTheme.TEXT), 0.35)
+	box.shadow_offset = Vector2(0.0, 3.0)
+	box.anti_aliasing = true
+	box.content_margin_left = 6.0
+	box.content_margin_right = 6.0
+	box.content_margin_top = 4.0
+	box.content_margin_bottom = 5.0
+	return box
+
+
+## 📋 One standings row on a `GoMiniBoard` — [param own] for the player's own row, [param hot] for the one the board
+## points out (the crown's holder). The default is a `surface_soft` row with an `accent` rim, the own row in
+## `warning`, the hot row ringed in a `warning` glow.
+func mini_row_box(own: bool, hot: bool) -> StyleBox:
+	var box := StyleBoxFlat.new()
+	box.bg_color = GoUi.color(GoTheme.WARNING) if own else GoUi.color(GoTheme.SURFACE_SOFT)
+	box.set_corner_radius_all(7)
+	box.set_border_width_all(2)
+	box.border_color = GoUi.color(GoTheme.WARNING).darkened(0.25) if own else GoUi.color(GoTheme.ACCENT)
+	if hot:
+		box.shadow_color = Color(GoUi.color(GoTheme.WARNING), 0.9)
+		box.shadow_size = 4
+	box.anti_aliasing = true
+	box.content_margin_left = 3.0
+	box.content_margin_right = 7.0
+	return box
+
+
 ## The ticks that split a bar into [param count] chunks, over the whole of [param rect] (the groove and the fill) —
 ## decoration only, the fill still moves smoothly. The default cuts thin notches in the surface colour.
 func draw_bar_ticks(canvas: CanvasItem, rect: Rect2, count: int) -> void:
